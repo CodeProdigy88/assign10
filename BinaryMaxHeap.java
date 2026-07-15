@@ -71,7 +71,9 @@ public class BinaryMaxHeap<E> implements PriorityQueue<E> {
 
 	@Override
 	public void add(E item) {
-
+		heapArray[size] = item;
+		percolateUp(size);
+		size++;
 	}
 
 	@Override
@@ -85,7 +87,10 @@ public class BinaryMaxHeap<E> implements PriorityQueue<E> {
 
 	@Override
 	public E extract() throws NoSuchElementException {
-		// TODO Auto-generated method stub
+		if (isEmpty()) {
+			throw new NoSuchElementException();
+		}
+
 		return null;
 	}
 
@@ -134,7 +139,17 @@ public class BinaryMaxHeap<E> implements PriorityQueue<E> {
 	 * @param cmp   - null if no comparator, otherwise the custom comparator
 	 */
 	private void percolateUp(int index) {
-
+		while (index > 0) {
+			int parent = (index - 1) / 2;
+			if (innerCompare(heapArray[index], heapArray[parent]) <= 0) {
+				break;
+			}
+			// swaps index with their parent
+			E holder = heapArray[parent];
+			heapArray[parent] = heapArray[index];
+			heapArray[index] = holder;
+			index = parent;
+		}
 	}
 
 	/**
@@ -144,7 +159,26 @@ public class BinaryMaxHeap<E> implements PriorityQueue<E> {
 	 * @param cmp   - null if no comparator, otherwise the custom comparator
 	 */
 	private void percolateDown(int index) {
-
+		while (true) {
+			int leftChild = 2 * index + 1;
+			int rightChild = 2 * index + 2;
+			int smallest = index;
+			int endOfArray = size - 1;
+			if (leftChild <= endOfArray && innerCompare(heapArray[leftChild], heapArray[smallest]) >= 0) {
+				smallest = leftChild;
+			}
+			if (rightChild <= endOfArray && innerCompare(heapArray[rightChild], heapArray[smallest]) >= 0) {
+				smallest = rightChild;
+			}
+			if (smallest == index) {
+				break;
+			}
+			// swaps parent with their child
+			E holder = heapArray[smallest];
+			heapArray[smallest] = heapArray[index];
+			heapArray[index] = holder;
+			index = smallest;
+		}
 	}
 
 	/**
@@ -158,15 +192,25 @@ public class BinaryMaxHeap<E> implements PriorityQueue<E> {
 	 * @param cmp  - Comparator to compare with
 	 * @return positive if obj1 is greater, negative if obj2 is greater, 0 if equal
 	 */
+	@SuppressWarnings("unchecked")
 	private int innerCompare(Object obj1, Object obj2) {
-		return 0;
+		if (cmp == null) {
+			return ((Comparable<Object>) obj1).compareTo(obj2);
+		} else {
+			return cmp.compare((E) obj1, (E) obj2);
+		}
+
 	}
 
 	/**
 	 * Copies current values into a larger array
 	 */
 	private void resize() {
-
+		E[] doubleArray = (E[]) new Object[heapArray.length * 2];
+		for (int i = 0; i < size; i++) {
+			doubleArray[i] = heapArray[i];
+		}
+		heapArray = doubleArray;
 	}
 
 }
